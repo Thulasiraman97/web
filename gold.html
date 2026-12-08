@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aurum Atelier — Design Your Gold Chain in 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0806;--bg2:#110d09;--ink:#f4ede2;--mute:#a59882;--line:rgba(232,196,120,.16);
+  --gold:#e8c478;--gold2:#b8862f;--glass:rgba(18,14,10,.66);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-weight:300;-webkit-font-smoothing:antialiased;overflow-x:hidden;line-height:1.6}
+h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;letter-spacing:.01em;line-height:1.05}
+a{color:inherit}
+.gold-text{background:linear-gradient(100deg,#f8e2a8 0%,#d9a84c 30%,#fff3d1 48%,#c48f2c 68%,#f3d68c 100%);background-size:220% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 7s linear infinite}
+@keyframes shine{to{background-position:220% center}}
+.eyebrow{font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold)}
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;align-items:center;justify-content:space-between;padding:18px 40px;transition:background .4s,backdrop-filter .4s}
+nav.scrolled{background:rgba(10,8,6,.78);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{white-space:nowrap;display:flex;align-items:center;gap:12px;font-family:'Cormorant Garamond',serif;font-size:23px;letter-spacing:.14em;text-decoration:none;text-transform:uppercase}
+.brand svg{width:30px;height:30px}
+nav ul{display:flex;gap:34px;list-style:none;font-size:12px;letter-spacing:.18em;text-transform:uppercase}
+nav ul a{color:var(--mute);text-decoration:none;transition:color .3s}
+nav ul a:hover{color:var(--gold)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 24px;border-radius:999px;border:1px solid #f0cf80;color:#1a1206;background:linear-gradient(135deg,#f8e0a0,#d6a44a 55%,#f2d185);font:500 12px Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;transition:transform .25s,box-shadow .25s;text-decoration:none;white-space:nowrap}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 34px -10px rgba(233,196,120,.7)}
+.btn.ghost{background:transparent;color:var(--gold);border-color:rgba(232,196,120,.5)}
+.btn.ghost:hover{background:rgba(232,196,120,.08)}
+.btn.sm{padding:10px 18px;font-size:11px}
+
+/* STUDIO / HERO */
+#studio{position:relative;height:100vh;min-height:720px;background:
+  radial-gradient(ellipse 55% 60% at 38% 48%,rgba(196,140,50,.20),transparent 70%),
+  radial-gradient(ellipse 90% 70% at 50% 110%,rgba(120,80,30,.25),transparent 70%),
+  linear-gradient(180deg,#0d0a07,#070504);overflow:hidden}
+.stage{position:absolute;inset:0}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}
+#gl.dragging{cursor:grabbing}
+.hero-copy{position:absolute;left:48px;bottom:56px;max-width:470px;pointer-events:none;z-index:5}
+.hero-copy h1{font-size:clamp(44px,5.4vw,78px);margin:14px 0 16px}
+.hero-copy h1 em{font-style:italic}
+.hero-copy p{color:var(--mute);font-size:15px;max-width:380px}
+.hero-copy .anim{opacity:0;transform:translateY(24px);animation:rise 1.1s cubic-bezier(.2,.8,.2,1) forwards}
+.hero-copy .anim:nth-child(2){animation-delay:.15s}.hero-copy .anim:nth-child(3){animation-delay:.3s}
+@keyframes rise{to{opacity:1;transform:none}}
+.view-ctrls{position:absolute;left:48px;top:96px;display:flex;gap:8px;z-index:6}
+.vbtn{background:rgba(20,16,11,.55);backdrop-filter:blur(10px);border:1px solid var(--line);color:var(--mute);font:500 11px Inter;letter-spacing:.14em;text-transform:uppercase;padding:9px 14px;border-radius:999px;cursor:pointer;transition:all .25s}
+.vbtn:hover,.vbtn.on{color:var(--gold);border-color:rgba(232,196,120,.55)}
+.drag-hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:rgba(244,237,226,.35);pointer-events:none;z-index:4}
+
+/* PANEL */
+.panel{position:absolute;right:28px;top:88px;bottom:28px;width:372px;z-index:10;background:var(--glass);backdrop-filter:blur(22px) saturate(1.2);-webkit-backdrop-filter:blur(22px) saturate(1.2);border:1px solid var(--line);border-radius:22px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px -30px rgba(0,0,0,.8)}
+.panel-head{padding:22px 24px 14px;border-bottom:1px solid var(--line)}
+.panel-head h2{font-size:28px}
+.panel-head .eyebrow{font-size:10px}
+.panel-body{flex:1;overflow-y:auto;padding:6px 24px 18px;scrollbar-width:thin;scrollbar-color:rgba(232,196,120,.3) transparent}
+.grp{padding:16px 0 4px}
+.grp-label{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);margin-bottom:10px}
+.grp-label b{color:var(--ink);font-weight:500;letter-spacing:.06em;text-transform:none;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{flex:1 0 auto;min-width:58px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.02);color:var(--ink);font:400 12.5px Inter;cursor:pointer;transition:all .22s}
+.chip:hover{border-color:rgba(232,196,120,.45)}
+.chip.on{border-color:var(--gold);background:linear-gradient(135deg,rgba(232,196,120,.22),rgba(184,134,47,.12));color:#fff3d6}
+.swatches{display:flex;gap:12px}
+.sw{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:none;color:var(--mute);font:400 11.5px Inter;cursor:pointer}
+.sw i{width:42px;height:42px;border-radius:50%;display:block;border:2px solid transparent;outline:1px solid var(--line);transition:all .25s;box-shadow:inset -6px -8px 14px rgba(0,0,0,.35),inset 6px 6px 12px rgba(255,255,255,.45)}
+.sw.on i{border-color:#0b0907;outline:2px solid var(--gold);transform:scale(1.06)}
+.sw.on{color:var(--ink)}
+.sw[data-v=yellow] i{background:radial-gradient(circle at 35% 30%,#fff1c2,#e4b04c 45%,#9a6a1c)}
+.sw[data-v=rose] i{background:radial-gradient(circle at 35% 30%,#ffe2d4,#e09c82 45%,#9a5a44)}
+.sw[data-v=white] i{background:radial-gradient(circle at 35% 30%,#ffffff,#d9d6cf 45%,#8b877e)}
+.gem i{width:30px;height:30px}
+.gem[data-v=none] i{background:repeating-linear-gradient(45deg,#2a231b 0 4px,#1a150f 4px 8px)}
+.gem[data-v=diamond] i{background:radial-gradient(circle at 35% 30%,#fff,#cfe3f5 50%,#7c93a8)}
+.gem[data-v=ruby] i{background:radial-gradient(circle at 35% 30%,#ff9ab4,#d0104e 50%,#5c0620)}
+.gem[data-v=emerald] i{background:radial-gradient(circle at 35% 30%,#a6f5c8,#139a52 50%,#064023)}
+.gem[data-v=sapphire] i{background:radial-gradient(circle at 35% 30%,#a9c3ff,#1f4fd6 50%,#0a1d5c)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--gold) var(--p,30%),rgba(255,255,255,.1) var(--p,30%));outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3cc,#d8a548 60%,#8a5f18);border:2px solid #0b0907;box-shadow:0 0 0 1px var(--gold);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#d8a548;border:2px solid #0b0907;cursor:pointer}
+.text-in{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);font:500 18px 'Cormorant Garamond',serif;letter-spacing:.12em;text-align:center;outline:none;transition:border .25s}
+.text-in:focus{border-color:var(--gold)}
+.hint{font-size:11.5px;color:var(--mute);margin-top:7px}
+.panel-foot{padding:16px 24px 20px;border-top:1px solid var(--line);background:rgba(0,0,0,.18)}
+.spec{font-size:12.5px;color:var(--mute);margin-bottom:10px;min-height:38px}
+.spec strong{color:var(--ink);font-weight:500}
+.weight{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+.weight span{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.weight b{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:500}
+.foot-btns{display:flex;gap:8px}
+.foot-btns .btn{flex:1}
+
+/* SECTIONS */
+section.blk{padding:130px 48px;position:relative}
+.wrap{max-width:1180px;margin:0 auto}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;margin-bottom:60px;flex-wrap:wrap}
+.sec-head h2{font-size:clamp(40px,4.6vw,64px);max-width:640px;margin-top:14px}
+.sec-head p{color:var(--mute);max-width:380px}
+.reveal{opacity:0;transform:translateY(40px);transition:opacity 1s cubic-bezier(.2,.8,.2,1),transform 1s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+.styles-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.scard{border:1px solid var(--line);border-radius:18px;padding:26px 20px 22px;background:linear-gradient(180deg,rgba(255,255,255,.025),rgba(255,255,255,0));cursor:pointer;transition:all .35s;position:relative;overflow:hidden}
+.scard::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,rgba(232,196,120,.18),transparent 60%);opacity:0;transition:opacity .35s}
+.scard:hover{transform:translateY(-6px);border-color:rgba(232,196,120,.45)}
+.scard:hover::after{opacity:1}
+.scard svg{width:100%;height:70px;margin-bottom:18px}
+.scard h3{font-size:26px;margin-bottom:6px}
+.scard p{font-size:13px;color:var(--mute)}
+.scard .go{margin-top:14px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+
+.craft{background:linear-gradient(180deg,var(--bg),var(--bg2))}
+.craft-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.cc{background:var(--bg2);padding:44px 36px}
+.cc .num{font-family:'Cormorant Garamond',serif;font-size:56px;line-height:1}
+.cc h3{font-size:28px;margin:18px 0 10px}
+.cc p{color:var(--mute);font-size:14.5px}
+
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;counter-reset:s}
+.step{border-top:1px solid var(--line);padding-top:26px;position:relative}
+.step::before{counter-increment:s;content:"0" counter(s);position:absolute;top:-11px;left:0;background:var(--bg);padding-right:12px;font-size:12px;letter-spacing:.2em;color:var(--gold)}
+.step h3{font-size:26px;margin-bottom:8px}
+.step p{color:var(--mute);font-size:14px}
+
+.request{background:radial-gradient(ellipse 60% 70% at 80% 50%,rgba(196,140,50,.14),transparent 70%),var(--bg2)}
+.req-grid{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:start}
+.req-grid h2{font-size:clamp(40px,4.6vw,62px);margin:14px 0 20px}
+.req-grid > div > p{color:var(--mute);max-width:420px}
+.chosen{margin-top:30px;border:1px solid var(--line);border-radius:16px;padding:20px 22px;background:rgba(0,0,0,.2)}
+.chosen .eyebrow{font-size:10px}
+.chosen div{margin-top:8px;font-size:14px;line-height:1.8}
+form{display:grid;gap:14px}
+.field label{display:block;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);margin-bottom:7px}
+.field input,.field textarea{width:100%;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.28);color:var(--ink);font:300 15px Inter;outline:none;transition:border .25s;resize:vertical}
+.field input:focus,.field textarea:focus{border-color:var(--gold)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+footer{padding:60px 48px 40px;border-top:1px solid var(--line)}
+.foot{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:30px;flex-wrap:wrap;color:var(--mute);font-size:13px}
+
+.toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,30px);opacity:0;background:rgba(20,16,11,.92);border:1px solid var(--gold);color:var(--ink);padding:14px 22px;border-radius:999px;font-size:13.5px;z-index:100;transition:all .4s;pointer-events:none;backdrop-filter:blur(10px)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+.loader{position:absolute;inset:0;display:grid;place-items:center;z-index:8;background:#070504;transition:opacity .8s}
+.loader.done{opacity:0;pointer-events:none}
+.loader span{width:54px;height:54px;border-radius:50%;border:2px solid rgba(232,196,120,.15);border-top-color:var(--gold);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+@media (max-width:480px){nav .btn{display:none}}
+@media (max-width:1100px){.styles-grid{grid-template-columns:repeat(3,1fr)}.steps{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:900px){
+  nav{padding:14px 20px} nav ul{display:none}
+  #studio{height:auto;min-height:0}
+  .brand{font-size:17px;letter-spacing:.1em} nav .btn{padding:9px 14px;font-size:10px}
+  .stage{position:relative;height:auto;display:flow-root}
+  #gl{height:64vh;min-height:420px;bottom:auto}
+  .hero-copy{position:relative;left:auto;right:auto;bottom:auto;margin-top:max(64vh,420px);padding:4px 22px 26px}
+  .hero-copy h1{font-size:44px}
+  .hero-copy p{display:none}
+  .view-ctrls{left:16px;top:calc(max(64vh,420px) - 46px)}
+  .vbtn{padding:8px 11px;font-size:10px}
+  .drag-hint{display:none}
+  .panel{position:relative;right:auto;top:auto;bottom:auto;width:auto;margin:0 14px 30px}
+  .panel-body{overflow:visible}
+  section.blk{padding:90px 22px}
+  .craft-grid{grid-template-columns:1fr}
+  .styles-grid{grid-template-columns:repeat(2,1fr)}
+  .steps{grid-template-columns:1fr}
+  .req-grid{grid-template-columns:1fr;gap:40px}
+  .row2{grid-template-columns:1fr}
+  footer{padding:40px 22px}
+}
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <a class="brand" href="#studio">
+    <svg viewBox="0 0 32 32" fill="none"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8e2a8"/><stop offset=".5" stop-color="#c9952f"/><stop offset="1" stop-color="#f3d68c"/></linearGradient></defs><ellipse cx="11" cy="16" rx="8" ry="5.2" stroke="url(#lg)" stroke-width="2.2"/><ellipse cx="21" cy="16" rx="8" ry="5.2" stroke="url(#lg)" stroke-width="2.2" transform="rotate(0 21 16)"/></svg>
+    <span class="gold-text">Aurum Atelier</span>
+  </a>
+  <ul>
+    <li><a href="#studio">Studio</a></li>
+    <li><a href="#styles">Styles</a></li>
+    <li><a href="#craft">Craft</a></li>
+    <li><a href="#process">Process</a></li>
+  </ul>
+  <a href="#request" class="btn sm">Request a Quote</a>
+</nav>
+
+<!-- ============ 3D STUDIO ============ -->
+<section id="studio">
+  <div class="stage">
+    <canvas id="gl"></canvas>
+    <div class="loader" id="loader"><span></span></div>
+    <div class="view-ctrls">
+      <button class="vbtn on" data-view="full">Full view</button>
+      <button class="vbtn" data-view="close">Close-up</button>
+      <button class="vbtn on" id="spinBtn">Auto-spin</button>
+    </div>
+    <div class="hero-copy">
+      <div class="eyebrow anim">Bespoke Gold · Made to Order</div>
+      <h1 class="anim">Your chain,<br><em class="gold-text">forged your way.</em></h1>
+      <p class="anim">Pick the link, the gold, the width and the pendant, and see it in real-time 3D before a single gram is cast.</p>
+    </div>
+    <div class="drag-hint">Drag to rotate</div>
+  </div>
+
+  <aside class="panel" id="panel">
+    <div class="panel-head">
+      <div class="eyebrow">Chain Designer</div>
+      <h2>Customise</h2>
+    </div>
+    <div class="panel-body">
+      <div class="grp">
+        <div class="grp-label">Link style <b id="lbl-style">Cable</b></div>
+        <div class="chips" data-key="style">
+          <button class="chip" data-v="cable">Cable</button>
+          <button class="chip" data-v="rope">Rope</button>
+          <button class="chip" data-v="figaro">Figaro</button>
+          <button class="chip" data-v="box">Box</button>
+          <button class="chip" data-v="rolo">Rolo</button>
+        </div>
+      </div>
+      <div class="grp">
+        <div class="grp-label">Gold colour <b id="lbl-color">Yellow</b></div>
+        <div class="swatches" data-key="color">
+          <button class="sw" data-v="yellow"><i></i>Yellow</button>
+          <button class="sw" data-v="rose"><i></i>Rose</button>
+          <button class="sw" data-v="white"><i></i>White</button>
+        </div>
+      </div>
+      <div class="grp">
+        <div class="grp-label">Purity <b id="lbl-purity">22K</b></div>
+        <div class="chips" data-key="purity">
+          <button class="chip" data-v="14">14K</button>
+          <button class="chip" data-v="18">18K</button>
+          <button class="chip" data-v="22">22K</button>
+        </div>
+      </div>
+      <div class="grp">
+        <div class="grp-label">Width <b id="lbl-width">4.0 mm</b></div>
+        <input type="range" id="width" min="2" max="8" step="0.5" value="4">
+      </div>
+      <div class="grp">
+        <div class="grp-label">Length <b id="lbl-length">18 in</b></div>
+        <div class="chips" data-key="length" data-num="1">
+          <button class="chip" data-v="16">16"</button>
+          <button class="chip" data-v="18">18"</button>
+          <button class="chip" data-v="20">20"</button>
+          <button class="chip" data-v="22">22"</button>
+          <button class="chip" data-v="24">24"</button>
+        </div>
+      </div>
+      <div class="grp">
+        <div class="grp-label">Finish <b id="lbl-finish">Polished</b></div>
+        <div class="chips" data-key="finish">
+          <button class="chip" data-v="polished">High polish</button>
+          <button class="chip" data-v="satin">Satin</button>
+        </div>
+      </div>
+      <div class="grp">
+        <div class="grp-label">Pendant <b id="lbl-pendant">Coin</b></div>
+        <div class="chips" data-key="pendant">
+          <button class="chip" data-v="none">None</button>
+          <button class="chip" data-v="heart">Heart</button>
+          <button class="chip" data-v="coin">Coin</button>
+          <button class="chip" data-v="drop">Drop</button>
+        </div>
+      </div>
+      <div class="grp" id="grp-stone">
+        <div class="grp-label">Stone <b id="lbl-stone">Diamond</b></div>
+        <div class="swatches" data-key="stone">
+          <button class="sw gem" data-v="none"><i></i>None</button>
+          <button class="sw gem" data-v="diamond"><i></i>Diamond</button>
+          <button class="sw gem" data-v="ruby"><i></i>Ruby</button>
+          <button class="sw gem" data-v="emerald"><i></i>Emerald</button>
+          <button class="sw gem" data-v="sapphire"><i></i>Sapphire</button>
+        </div>
+      </div>
+      <div class="grp" id="grp-text">
+        <div class="grp-label">Engraving <b id="lbl-text">Coin face</b></div>
+        <input class="text-in" id="engrave" maxlength="8" placeholder="Initials or a name">
+        <div class="hint" id="engrave-hint">Up to 8 characters, engraved on the coin face.</div>
+      </div>
+    </div>
+    <div class="panel-foot">
+      <div class="spec" id="spec"></div>
+      <div class="weight"><span>Est. gold weight</span><b class="gold-text" id="weight">—</b></div>
+      <div class="foot-btns">
+        <button class="btn ghost sm" id="shareBtn">Copy design link</button>
+        <a class="btn sm" href="#request">Request quote</a>
+      </div>
+    </div>
+  </aside>
+</section>
+
+<!-- ============ STYLES ============ -->
+<section class="blk" id="styles">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><div class="eyebrow">The Link Library</div><h2>Five classic links. <em class="gold-text">Endless</em> combinations.</h2></div>
+      <p>Every style is built link by link in the studio above. Tap a card to load it on the 3D model.</p>
+    </div>
+    <div class="styles-grid" id="styleCards"></div>
+  </div>
+</section>
+
+<!-- ============ CRAFT ============ -->
+<section class="blk craft" id="craft">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><div class="eyebrow">The Craft</div><h2>Made by hand, <em class="gold-text">one link at a time.</em></h2></div>
+      <p>The 3D model is the brief. Our goldsmiths turn it into metal, with every joint soldered and every surface finished by hand.</p>
+    </div>
+    <div class="craft-grid reveal">
+      <div class="cc"><div class="num gold-text">01</div><h3>Certified purity</h3><p>Choose 14K, 18K or 22K. Each piece is assayed and hallmarked before it leaves the bench.</p></div>
+      <div class="cc"><div class="num gold-text">02</div><h3>Soldered links</h3><p>Every link is closed and soldered by hand, so the chain stays strong and smooth at any width.</p></div>
+      <div class="cc"><div class="num gold-text">03</div><h3>Personal engraving</h3><p>Initials, a name or a date, hand-engraved on the coin face and finished to your choice of polish or satin.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROCESS ============ -->
+<section class="blk" id="process">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><div class="eyebrow">How it works</div><h2>From screen <em class="gold-text">to skin.</em></h2></div>
+    </div>
+    <div class="steps reveal">
+      <div class="step"><h3>Design in 3D</h3><p>Build your chain in the studio: link, gold, width, length, pendant and stone.</p></div>
+      <div class="step"><h3>Share your link</h3><p>Copy your design link. It reopens the exact chain you built, on any device.</p></div>
+      <div class="step"><h3>Atelier review</h3><p>A designer calls you to confirm the measurements, weight and timeline.</p></div>
+      <div class="step"><h3>Forged &amp; delivered</h3><p>Handcrafted, hallmarked and delivered in a signature gift box.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ REQUEST ============ -->
+<section class="blk request" id="request">
+  <div class="wrap req-grid">
+    <div class="reveal">
+      <div class="eyebrow">Request a Quote</div>
+      <h2>Let's make it <em class="gold-text">real.</em></h2>
+      <p>Send us your design. An atelier specialist will contact you with the final weight, the timeline and a personalised quote.</p>
+      <div class="chosen"><div class="eyebrow">Your design</div><div id="chosen"></div></div>
+    </div>
+    <form class="reveal" id="reqForm">
+      <div class="row2">
+        <div class="field"><label>Name</label><input required name="name" placeholder="Your name"></div>
+        <div class="field"><label>Phone / WhatsApp</label><input required name="phone" placeholder="+91"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Email</label><input type="email" name="email" placeholder="you@email.com"></div>
+        <div class="field"><label>City</label><input name="city" placeholder="City"></div>
+      </div>
+      <div class="field"><label>Notes</label><textarea name="notes" rows="4" placeholder="Occasion, timeline, anything else we should know"></textarea></div>
+      <input type="hidden" name="design" id="designField">
+      <button class="btn" type="submit" style="justify-self:start">Send my design</button>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="foot">
+    <a class="brand" href="#studio" style="font-size:19px"><span class="gold-text">Aurum Atelier</span></a>
+    <span>Bespoke gold chains · Designed by you, crafted by hand</span>
+    <span>© 2026 Aurum Atelier</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+/* ---------------- STATE ---------------- */
+const DEFAULT = {style:'cable',color:'yellow',purity:'22',width:4,length:18,finish:'polished',pendant:'coin',stone:'diamond',text:'A'};
+const state = Object.assign({}, DEFAULT);
+try{ if(location.hash.length>2){ Object.assign(state, JSON.parse(decodeURIComponent(atob(location.hash.slice(1))))); } }catch(e){}
+
+const NAMES = {
+  style:{cable:'Cable',rope:'Rope',figaro:'Figaro',box:'Box',rolo:'Rolo'},
+  color:{yellow:'Yellow',rose:'Rose',white:'White'},
+  finish:{polished:'High polish',satin:'Satin'},
+  pendant:{none:'None',heart:'Heart',coin:'Coin',drop:'Drop'},
+  stone:{none:'None',diamond:'Diamond',ruby:'Ruby',emerald:'Emerald',sapphire:'Sapphire'}
+};
+const DENSITY = {'14':13.1,'18':15.6,'22':17.7};   // g/cm3
+
+/* ---------------- RENDERER ---------------- */
+const canvas = $('#gl');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.setClearColor(0x000000, 0);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, 1, 0.02, 100);
+
+// Studio environment (soft boxes) for realistic gold reflections
+(function buildEnv(){
+  const pm = new THREE.PMREMGenerator(renderer);
+  const es = new THREE.Scene();
+  es.add(new THREE.Mesh(new THREE.BoxGeometry(30,30,30), new THREE.MeshBasicMaterial({color:new THREE.Color(0.14,0.11,0.08), side:THREE.BackSide})));
+  const panel = (w,h,c,p) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w,h), new THREE.MeshBasicMaterial({color:c, side:THREE.DoubleSide})); m.position.set(p[0],p[1],p[2]); m.lookAt(0,0,0); es.add(m); };
+  panel(10,10,new THREE.Color(5.0,4.6,4.0),[0,12,3]);
+  panel(2.2,14,new THREE.Color(3.6,3.1,2.5),[-12,1,4]);
+  panel(2.2,14,new THREE.Color(3.4,2.7,1.8),[12,2,-2]);
+  panel(10,6,new THREE.Color(1.7,1.45,1.15),[-3,-1,12]);
+  panel(4,10,new THREE.Color(2.6,2.3,1.9),[5,1,11]);
+  panel(6,6,new THREE.Color(2.2,1.7,1.1),[5,4,-12]);
+  panel(3,3,new THREE.Color(6,6,6),[-6,6,10]);
+  panel(16,16,new THREE.Color(1.5,1.2,.85),[0,-12,3]);
+  for(let i=0;i<8;i++){ const a=i/8*Math.PI*2, k=i%2?1.0:1.7; panel(10.5,9,new THREE.Color(k,k*.86,k*.66),[Math.sin(a)*13,.5,Math.cos(a)*13]); }
+  scene.environment = pm.fromScene(es, 0.03).texture;
+  pm.dispose();
+})();
+
+const key = new THREE.DirectionalLight(0xfff1d6, 1.4); key.position.set(-3,4,5); scene.add(key);
+const rim = new THREE.DirectionalLight(0xffc98a, 1.0); rim.position.set(4,-2,-4); scene.add(rim);
+
+/* ---------------- MATERIALS ---------------- */
+const goldMat = new THREE.MeshStandardMaterial({metalness:1, roughness:.14, envMapIntensity:1.3});
+const BASE_COL = {yellow:'#ffbf4a', rose:'#f0a88a', white:'#e6e3dc'};
+const PALE = new THREE.Color('#f6f0e4');
+const PURITY_MIX = {'22':0, '18':.14, '14':.27};
+function applyGold(){
+  const c = new THREE.Color(BASE_COL[state.color]).lerp(PALE, state.color==='white'?0:PURITY_MIX[state.purity]);
+  goldMat.color.copy(c).convertSRGBToLinear();
+  goldMat.roughness = state.finish==='satin' ? .4 : .12;
+  goldMat.needsUpdate = true;
+  engraveMat.color.copy(goldMat.color); engraveMat.roughness = goldMat.roughness + .06;
+}
+const GEMS = {diamond:'#f4fbff', ruby:'#d40f4c', emerald:'#119c52', sapphire:'#1d47cf'};
+const gemMat = new THREE.MeshPhysicalMaterial({metalness:.05, roughness:0, clearcoat:1, clearcoatRoughness:0, reflectivity:1, envMapIntensity:3.2, flatShading:true});
+
+// engraving textures
+const mapCv = document.createElement('canvas'); mapCv.width = mapCv.height = 512;
+const bumpCv = document.createElement('canvas'); bumpCv.width = bumpCv.height = 512;
+const mapTex = new THREE.CanvasTexture(mapCv); mapTex.encoding = THREE.sRGBEncoding;
+const bumpTex = new THREE.CanvasTexture(bumpCv);
+const engraveMat = new THREE.MeshStandardMaterial({metalness:1, roughness:.18, envMapIntensity:1.3, map:mapTex, bumpMap:bumpTex, bumpScale:.6});
+function drawEngraving(){
+  const txt = (state.text||'').trim();
+  [[mapCv,'#ffffff','#7a5a2c','#b89660'],[bumpCv,'#9a9a9a','#000000','#5a5a5a']].forEach(([cv,bg,fg,ring])=>{
+    const g = cv.getContext('2d');
+    g.fillStyle = bg; g.fillRect(0,0,512,512);
+    g.strokeStyle = ring; g.lineWidth = 6;
+    g.beginPath(); g.arc(256,256,226,0,Math.PI*2); g.stroke();
+    g.lineWidth = 2; g.beginPath(); g.arc(256,256,206,0,Math.PI*2); g.stroke();
+    if(txt){
+      let size = txt.length<=2 ? 230 : Math.max(70, 330/Math.sqrt(txt.length*1.4));
+      g.font = `italic 600 ${size}px "Cormorant Garamond", Georgia, serif`;
+      while(g.measureText(txt).width > 360 && size > 40){ size -= 6; g.font = `italic 600 ${size}px "Cormorant Garamond", Georgia, serif`; }
+      g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(txt, 256, 270);
+    }
+  });
+  mapTex.needsUpdate = true; bumpTex.needsUpdate = true;
+}
+
+/* ---------------- GEOMETRY HELPERS ---------------- */
+class LinkCurve extends THREE.Curve{
+  constructor(a,b,n){ super(); this.a=a; this.b=b; this.n=n; }
+  getPoint(t, target = new THREE.Vector3()){
+    const th = t*Math.PI*2, c = Math.cos(th), s = Math.sin(th), e = 2/this.n;
+    return target.set(this.a*Math.sign(c)*Math.pow(Math.abs(c),e), this.b*Math.sign(s)*Math.pow(Math.abs(s),e), 0);
+  }
+}
+
+// Necklace path (hangs like it's worn); top stays fixed, longer chains drop lower
+const BASE_PTS = [[0,1.6,-.7],[.95,1.45,-.45],[1.45,.75,-.1],[1.38,-.15,.12],[.95,-.95,.24],[.42,-1.42,.3],[0,-1.53,.32],[-.42,-1.42,.3],[-.95,-.95,.24],[-1.38,-.15,.12],[-1.45,.75,-.1],[-.95,1.45,-.45]];
+function makeCurve(sx, sy){
+  return new THREE.CatmullRomCurve3(BASE_PTS.map(p=>new THREE.Vector3(p[0]*sx, (p[1]-1.6)*sy+1.6, p[2]*sx)), true, 'centripetal');
+}
+const L0 = makeCurve(1,1).getLength();
+const K = L0 / (18*25.4);           // scene units per mm (an 18" chain fills the base curve)
+const curveCache = {};
+function curveFor(lenIn){
+  if(curveCache[lenIn]) return curveCache[lenIn];
+  const target = K*lenIn*25.4, r = lenIn/18, sx = 1+(r-1)*.28;
+  let lo=.2, hi=5;
+  for(let i=0;i<26;i++){ const mid=(lo+hi)/2; (makeCurve(sx,mid).getLength() < target) ? lo=mid : hi=mid; }
+  return curveCache[lenIn] = makeCurve(sx,(lo+hi)/2);
+}
+
+function styleDef(st, w){
+  let r, b;
+  switch(st){
+    case 'rope':   r=w*.12; b=w/2-r; return {types:[{a:b*1.3,b,n:2.2,r,rs:12}], pattern:[0], gap:.52, twist:i=>i*.72};
+    case 'figaro': r=w*.12; b=w/2-r; return {types:[{a:b*1.2,b,n:2.6,r,rs:12},{a:b*2.7,b,n:3.2,r,rs:12}], pattern:[0,0,0,1], gap:1, twist:i=>i%2?Math.PI/2:0};
+    case 'box':    r=w*.1;  b=w/2-r; return {types:[{a:b*1.02,b,n:7,r,rs:4}], pattern:[0], gap:1, twist:i=>i%2?Math.PI/2:0};
+    case 'rolo':   r=w*.16; b=w/2-r; return {types:[{a:b,b,n:2,r,rs:14}], pattern:[0], gap:1, twist:i=>i%2?Math.PI/2:0};
+    default:       r=w*.13; b=w/2-r; return {types:[{a:b*1.5,b,n:2.5,r,rs:14}], pattern:[0], gap:1, twist:i=>i%2?Math.PI/2:0};
+  }
+}
+
+/* ---------------- SCENE GRAPH ---------------- */
+const root = new THREE.Group(); scene.add(root);
+const chainGroup = new THREE.Group(); root.add(chainGroup);
+const pendantPivot = new THREE.Group(); root.add(pendantPivot);
+let chainInfo = {grams:0, bottom:new THREE.Vector3(), box:new THREE.Box3()};
+
+function disposeGroup(g){
+  while(g.children.length){ const c=g.children.pop(); c.traverse(o=>{ if(o.geometry) o.geometry.dispose(); }); }
+}
+
+function buildChain(){
+  disposeGroup(chainGroup);
+  const def = styleDef(state.style, state.width);
+  const Lmm = state.length*25.4;
+  const curve = curveFor(state.length);
+  const T = def.types, pat = def.pattern;
+  const step = (i)=>{ const A=T[pat[i%pat.length]], B=T[pat[(i+1)%pat.length]]; return (A.a+B.a-2*A.r)*def.gap; };
+  let cyc = 0; for(let i=0;i<pat.length;i++) cyc += step(i);
+  const nC = Math.max(6, Math.round(Lmm/cyc));
+  const f = Lmm/(nC*cyc);
+  const seq = []; let s = 0;
+  for(let c=0;c<nC;c++) for(let i=0;i<pat.length;i++){ seq.push({t:pat[i], s}); s += step(i)*f; }
+
+  const counts = T.map(()=>0); seq.forEach(q=>counts[q.t]++);
+  const meshes = T.map((ty,k)=>{
+    const g = new THREE.TubeGeometry(new LinkCurve(ty.a*K, ty.b*K, ty.n), ty.n>4?40:56, ty.r*K, ty.rs, true);
+    const m = new THREE.InstancedMesh(g, goldMat, counts[k]);
+    chainGroup.add(m); return m;
+  });
+  const idx = T.map(()=>0);
+  const m4 = new THREE.Matrix4(), rot = new THREE.Matrix4(), ref = new THREE.Vector3(0,0,1), Bv = new THREE.Vector3(), Nv = new THREE.Vector3();
+  seq.forEach((q,i)=>{
+    const u = q.s/Lmm;
+    const p = curve.getPointAt(u), tg = curve.getTangentAt(u).normalize();
+    Bv.crossVectors(ref, tg).normalize(); Nv.crossVectors(tg, Bv).normalize();
+    m4.makeBasis(tg, Bv, Nv); rot.makeRotationX(def.twist(i)); m4.multiply(rot); m4.setPosition(p);
+    meshes[q.t].setMatrixAt(idx[q.t]++, m4);
+  });
+  meshes.forEach(m=>m.instanceMatrix.needsUpdate = true);
+
+  // weight estimate
+  let vol = 0;
+  const per = T.map(ty => Math.PI*ty.r*ty.r*new LinkCurve(ty.a,ty.b,ty.n).getLength());
+  seq.forEach(q => vol += per[q.t]);
+  chainInfo.grams = vol/1000*DENSITY[state.purity];
+
+  // bottom point & bounds
+  let minY = Infinity; const box = new THREE.Box3();
+  for(let i=0;i<=240;i++){ const p = curve.getPointAt(i/240); box.expandByPoint(p); if(p.y<minY){ minY=p.y; chainInfo.bottom.copy(p); } }
+  chainInfo.box = box;
+  chainInfo.linkB = T[0].b*K; chainInfo.linkR = T[0].r*K;
+}
+
+/* ---------------- PENDANTS ---------------- */
+function heartGeo(size){
+  const s = new THREE.Shape();
+  s.moveTo(25,25); s.bezierCurveTo(25,25,20,0,0,0); s.bezierCurveTo(-30,0,-30,35,-30,35);
+  s.bezierCurveTo(-30,55,-10,77,25,95); s.bezierCurveTo(60,77,80,55,80,35);
+  s.bezierCurveTo(80,35,80,0,50,0); s.bezierCurveTo(35,0,25,25,25,25);
+  const g = new THREE.ExtrudeGeometry(s,{depth:2,bevelEnabled:true,bevelThickness:16,bevelSize:11,bevelSegments:14,curveSegments:48});
+  g.center(); g.rotateZ(Math.PI); const k = size/117; g.scale(k,k,k); return g;
+}
+function dropGeo(size){
+  const pts = []; for(let i=0;i<=48;i++){ const t=i/48*Math.PI; pts.push(new THREE.Vector2(Math.sin(t)*(1-Math.cos(t))*.5*.62, -(1-Math.cos(t))*.5*1)); }
+  const g = new THREE.LatheGeometry(pts, 64); g.scale(size, size, size*.55); return g;
+}
+function gemMesh(R){
+  const g = new THREE.Group();
+  const crown = new THREE.Mesh(new THREE.CylinderGeometry(R*.58, R, R*.38, 8), gemMat); crown.position.y = R*.19;
+  const pav = new THREE.Mesh(new THREE.CylinderGeometry(R, 0, R*.9, 8), gemMat); pav.position.y = -R*.45;
+  g.add(crown, pav); g.rotation.x = Math.PI/2;
+  // bezel
+  const bez = new THREE.Mesh(new THREE.TorusGeometry(R*1.02, R*.14, 12, 48), goldMat);
+  const out = new THREE.Group(); out.add(g, bez); return out;
+}
+
+let pendantMeshes = null;
+function buildPendant(){
+  disposeGroup(pendantPivot);
+  pendantMeshes = null;
+  const grpStone = $('#grp-stone'), grpText = $('#grp-text');
+  grpStone.style.opacity = state.pendant==='none' ? .35 : 1;
+  grpStone.style.pointerEvents = state.pendant==='none' ? 'none' : 'auto';
+  grpText.style.opacity = state.pendant==='coin' ? 1 : .35;
+  grpText.style.pointerEvents = state.pendant==='coin' ? 'auto' : 'none';
+  $('#engrave-hint').textContent = state.pendant==='coin' ? 'Up to 8 characters, engraved on the coin face.' : 'Choose the Coin pendant to add engraving.';
+  if(state.pendant==='none'){ chainInfo.pGrams = 0; return; }
+
+  const P = chainInfo.bottom;
+  pendantPivot.position.copy(P);
+  const body = new THREE.Group(); pendantPivot.add(body);
+  const lb = Math.max(chainInfo.linkB, 1.1*K);
+  const bailR = lb*1.25 + chainInfo.linkR*2, bailT = Math.max(chainInfo.linkR*.9, .6*K);
+  const bail = new THREE.Mesh(new THREE.TorusGeometry(bailR, bailT, 14, 48), goldMat);
+  bail.rotation.y = Math.PI/2; bail.position.y = -bailR*.62; body.add(bail);
+  const top = -bailR*.62 - bailR - bailT*.4;
+  const dens = DENSITY[state.purity]/17.7;
+  const stone = state.stone!=='none';
+  if(stone) gemMat.color.set(GEMS[state.stone]).convertSRGBToLinear();
+
+  if(state.pendant==='coin'){
+    const R = 10.5*K, th = 1.6*K;
+    const coin = new THREE.Group(); coin.position.y = top - R;
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(R, R, th, 96), goldMat); disc.rotation.x = Math.PI/2;
+    const rimM = new THREE.Mesh(new THREE.TorusGeometry(R, th*.62, 16, 96), goldMat);
+    const face = new THREE.Mesh(new THREE.CircleGeometry(R*.94, 96), engraveMat); face.position.z = th/2 + .0006;
+    const back = face.clone(); back.rotation.y = Math.PI; back.position.z = -th/2 - .0006; back.material = goldMat;
+    coin.add(disc, rimM, face, back);
+    const loop = new THREE.Mesh(new THREE.TorusGeometry(bailT*2.2, bailT*.9, 12, 32), goldMat); loop.position.y = R + bailT*1.4; coin.add(loop);
+    if(stone){ const gm = gemMesh(1.9*K); gm.position.set(0, R*.66, th/2 + .3*K); coin.add(gm); }
+    body.add(coin); chainInfo.pGrams = 3.0*dens;
+  } else if(state.pendant==='heart'){
+    const H = 19*K; const h = new THREE.Mesh(heartGeo(H), goldMat);
+    h.geometry.computeBoundingBox(); const bb = h.geometry.boundingBox;
+    h.position.y = top - bb.max.y; body.add(h);
+    if(stone){ const gm = gemMesh(2.6*K); gm.position.set(0, h.position.y + (bb.max.y+bb.min.y)/2 + 1.2*K, bb.max.z + .2*K); body.add(gm); }
+    chainInfo.pGrams = 2.4*dens;
+  } else {
+    const S = 20*K; const d = new THREE.Mesh(dropGeo(S), goldMat); d.position.y = top + .3*K; body.add(d);
+    if(stone){ const gm = gemMesh(3*K); gm.position.set(0, d.position.y - S*.62, S*.62*.55*.55 + .9*K); body.add(gm); }
+    chainInfo.pGrams = 2.0*dens;
+  }
+  pendantMeshes = body;
+}
+
+/* ---------------- PARTICLES ---------------- */
+const dust = (function(){
+  const n = 340, pos = new Float32Array(n*3), spd = new Float32Array(n);
+  for(let i=0;i<n;i++){ pos[i*3]=(Math.random()-.5)*12; pos[i*3+1]=(Math.random()-.5)*9; pos[i*3+2]=(Math.random()-.5)*8-1.5; spd[i]=.002+Math.random()*.006; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos,3));
+  const c = document.createElement('canvas'); c.width=c.height=64; const x=c.getContext('2d');
+  const gr = x.createRadialGradient(32,32,0,32,32,32); gr.addColorStop(0,'rgba(255,226,160,1)'); gr.addColorStop(.3,'rgba(232,180,90,.5)'); gr.addColorStop(1,'rgba(232,180,90,0)');
+  x.fillStyle=gr; x.fillRect(0,0,64,64);
+  const m = new THREE.PointsMaterial({size:.06, map:new THREE.CanvasTexture(c), transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, opacity:.75});
+  const p = new THREE.Points(g,m); scene.add(p); p.userData.spd = spd; return p;
+})();
+
+/* ---------------- CAMERA ---------------- */
+const cam = {target:new THREE.Vector3(), dist:7, tTarget:new THREE.Vector3(), tDist:7, view:'full'};
+function frame(){
+  const box = chainInfo.box.clone();
+  if(state.pendant!=='none') box.expandByPoint(new THREE.Vector3(chainInfo.bottom.x, chainInfo.bottom.y - 26*K, chainInfo.bottom.z));
+  const size = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3());
+  const vh = 2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
+  const aspect = viewAspect();
+  if(cam.view==='close'){
+    const focusY = state.pendant==='none' ? chainInfo.bottom.y : chainInfo.bottom.y - 12*K;
+    cam.tTarget.set(0, focusY, chainInfo.bottom.z);
+    cam.tDist = Math.max(48*K / vh, 48*K/(vh*aspect));
+  } else {
+    cam.tTarget.copy(ctr);
+    cam.tDist = Math.max(size.y/vh, size.x/(vh*aspect)) * 1.22 + size.z*.5;
+  }
+}
+
+/* ---------------- RESIZE ---------------- */
+let freeW = 1, W = 1, H = 1;
+function viewAspect(){ return freeW / H; }
+function resize(){
+  const r = canvas.getBoundingClientRect(); W = r.width; H = r.height;
+  renderer.setSize(W, H, false);
+  camera.aspect = W/H;
+  const desktop = window.innerWidth > 900;
+  // keep the chain centred in the space between the headline and the panel
+  const left = desktop ? Math.min(470, W*.3) : 0, right = desktop ? 420 : 0;
+  freeW = Math.max(300, W - left - right) + (desktop ? 160 : 0);
+  const c = (left + W - right)/2;
+  if(desktop) camera.setViewOffset(W, H, W/2 - c, -H*.02, W, H); else camera.clearViewOffset();
+  camera.updateProjectionMatrix();
+  frame();
+}
+window.addEventListener('resize', resize);
+
+/* ---------------- INTERACTION ---------------- */
+let rotY = -.35, rotX = .06, tY = -.35, tX = .06, dragging = false, lx = 0, ly = 0, autoSpin = true, idle = 0;
+canvas.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; ly = e.clientY; canvas.classList.add('dragging'); canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointermove', e => { if(!dragging) return; tY += (e.clientX-lx)*.008; tX = Math.max(-.6, Math.min(.8, tX + (e.clientY-ly)*.005)); lx = e.clientX; ly = e.clientY; idle = 0; });
+const endDrag = () => { dragging = false; canvas.classList.remove('dragging'); };
+canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
+
+$$('.vbtn[data-view]').forEach(b => b.addEventListener('click', () => {
+  $$('.vbtn[data-view]').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+  cam.view = b.dataset.view;
+  if(cam.view==='close'){ tY = Math.round(rotY/(Math.PI*2))*Math.PI*2; tX = .05; }
+  frame();
+}));
+$('#spinBtn').addEventListener('click', e => { autoSpin = !autoSpin; e.currentTarget.classList.toggle('on', autoSpin); });
+
+/* ---------------- UI ---------------- */
+let pop = 0;
+function syncUI(){
+  $$('[data-key]').forEach(g => { const k = g.dataset.key; g.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on', String(state[k])===b.dataset.v)); });
+  $('#lbl-style').textContent = NAMES.style[state.style];
+  $('#lbl-color').textContent = NAMES.color[state.color];
+  $('#lbl-purity').textContent = state.purity+'K';
+  $('#lbl-width').textContent = Number(state.width).toFixed(1)+' mm';
+  $('#lbl-length').textContent = state.length+' in';
+  $('#lbl-finish').textContent = NAMES.finish[state.finish];
+  $('#lbl-pendant').textContent = NAMES.pendant[state.pendant];
+  $('#lbl-stone').textContent = NAMES.stone[state.stone];
+  $('#lbl-text').textContent = state.text ? '“'+state.text+'”' : 'None';
+  const w = $('#width'); w.value = state.width; w.style.setProperty('--p', ((state.width-2)/6*100)+'%');
+  $('#engrave').value = state.text || '';
+  const sum = describe();
+  $('#spec').innerHTML = sum.html;
+  $('#chosen').innerHTML = sum.lines.join('<br>');
+  $('#designField').value = sum.plain + ' | ' + shareURL();
+  const g = chainInfo.grams + (chainInfo.pGrams||0);
+  $('#weight').textContent = '≈ ' + g.toFixed(1) + ' g';
+}
+function describe(){
+  const chain = `${NAMES.style[state.style]} chain`;
+  const metal = `${state.purity}K ${NAMES.color[state.color]} gold`;
+  const dims = `${Number(state.width).toFixed(1)} mm · ${state.length}"`;
+  const fin = NAMES.finish[state.finish];
+  let pend = 'No pendant';
+  if(state.pendant!=='none'){
+    pend = `${NAMES.pendant[state.pendant]} pendant` + (state.stone!=='none' ? ` with ${NAMES.stone[state.stone]}` : '') + (state.pendant==='coin' && state.text ? `, engraved “${state.text}”` : '');
+  }
+  return {
+    html:`<strong>${chain}</strong> · ${metal} · ${dims} · ${fin}<br>${pend}`,
+    lines:[`<strong>${chain}</strong>`, metal, `${dims}, ${fin.toLowerCase()} finish`, pend],
+    plain:`${chain}, ${metal}, ${dims}, ${fin}, ${pend}`
+  };
+}
+function shareURL(){ return location.href.split('#')[0] + '#' + btoa(encodeURIComponent(JSON.stringify(state))); }
+
+function rebuild(geo=true){
+  applyGold();
+  if(geo){ buildChain(); buildPendant(); frame(); pop = 1; }
+  else if(state.pendant!=='none'){ buildPendant(); }
+  syncUI();
+}
+
+$$('[data-key]').forEach(g => g.addEventListener('click', e => {
+  const b = e.target.closest('[data-v]'); if(!b) return;
+  const k = g.dataset.key; let v = b.dataset.v; if(g.dataset.num) v = Number(v);
+  if(state[k]===v) return; state[k] = v;
+  rebuild(!['color','finish','purity','stone'].includes(k) || k==='purity');
+}));
+$('#width').addEventListener('input', e => { state.width = Number(e.target.value); rebuild(true); });
+$('#engrave').addEventListener('input', e => { state.text = e.target.value.slice(0,8); drawEngraving(); syncUI(); });
+
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('show'), 2800); }
+$('#shareBtn').addEventListener('click', async () => {
+  const url = shareURL();
+  history.replaceState(null, '', '#'+url.split('#')[1]);
+  try{ await navigator.clipboard.writeText(url); toast('Design link copied. Open it anywhere to reload this chain.'); }
+  catch(e){ toast('Design saved to the page address. Copy it from the address bar.'); }
+});
+$('#reqForm').addEventListener('submit', e => {
+  e.preventDefault();
+  toast('Thank you! Our atelier will contact you about your design shortly.');
+  e.target.reset(); syncUI();
+});
+
+// style cards
+const CARD_INFO = {
+  cable:'Classic oval links that alternate flat and upright. Clean and timeless.',
+  rope:'Tightly twisted links that catch light like a spiral of gold.',
+  figaro:'Three short links, then one long. Italian rhythm with a bold look.',
+  box:'Square links with crisp edges for a modern, architectural feel.',
+  rolo:'Round, chunky links with a soft, substantial weight.'
+};
+function cardSVG(st){
+  let out = '', x = 14;
+  const ell = (cx,rx,ry,up) => up ? `<rect x="${cx-rx}" y="${35-2.6}" width="${rx*2}" height="5.2" rx="2.6" fill="url(#cg)"/>` : (st==='box' ? `<rect x="${cx-rx}" y="${35-ry}" width="${rx*2}" height="${ry*2}" rx="3" fill="none" stroke="url(#cg)" stroke-width="4"/>` : `<ellipse cx="${cx}" cy="35" rx="${rx}" ry="${ry}" fill="none" stroke="url(#cg)" stroke-width="4"/>`);
+  for(let i=0;i<14 && x<300;i++){
+    let rx = st==='rolo'?13:st==='box'?12:st==='rope'?11:16, ry = st==='rolo'?13:12;
+    if(st==='figaro' && i%4===3) rx = 30;
+    if(st==='rope'){ out += `<ellipse cx="${x+rx}" cy="35" rx="${rx}" ry="${ry}" transform="rotate(${i%2?-35:35} ${x+rx} 35)" fill="none" stroke="url(#cg)" stroke-width="4"/>`; x += rx*1.05; continue; }
+    out += ell(x+rx, rx, ry, i%2===1);
+    x += rx*2 - 7;
+  }
+  return `<svg viewBox="0 0 300 70"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1c8"/><stop offset=".5" stop-color="#d4a246"/><stop offset="1" stop-color="#8a5f18"/></linearGradient></defs>${out}</svg>`;
+}
+$('#styleCards').innerHTML = Object.keys(CARD_INFO).map(st => `<div class="scard reveal" data-style="${st}">${cardSVG(st)}<h3>${NAMES.style[st]}</h3><p>${CARD_INFO[st]}</p><div class="go">Try in 3D →</div></div>`).join('');
+$$('.scard').forEach(c => c.addEventListener('click', () => { state.style = c.dataset.style; rebuild(true); $('#studio').scrollIntoView({behavior:'smooth'}); }));
+
+// reveal on scroll + nav
+const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.15});
+$$('.reveal').forEach(el => io.observe(el));
+window.addEventListener('scroll', () => $('#nav').classList.toggle('scrolled', scrollY > 40));
+
+/* ---------------- LOOP ---------------- */
+let visible = true;
+new IntersectionObserver(es => visible = es[0].isIntersecting).observe($('#studio'));
+const clock = new THREE.Clock();
+function tick(){
+  requestAnimationFrame(tick);
+  if(!visible) return;
+  const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
+  idle += dt;
+  if(autoSpin && !dragging && cam.view==='full' && idle > 1.5) tY += dt*.28;
+  if(cam.view==='close' && !dragging) tY += (Math.round(tY/(Math.PI*2))*Math.PI*2 + Math.sin(t*.6)*.35 - tY)*.02;
+  rotY += (tY-rotY)*.08; rotX += (tX-rotX)*.08;
+  root.rotation.set(rotX, rotY, 0);
+  pendantPivot.rotation.z = Math.sin(t*1.3)*.045;
+  pendantPivot.rotation.x = Math.sin(t*.9+1)*.03;
+  pop *= .9; const sc = 1 - pop*.04; root.scale.setScalar(sc);
+  cam.target.lerp(cam.tTarget, .07); cam.dist += (cam.tDist-cam.dist)*.07;
+  camera.position.set(cam.target.x, cam.target.y + cam.dist*.06, cam.target.z + cam.dist);
+  camera.lookAt(cam.target.x, cam.target.y, cam.target.z);
+  key.position.set(Math.sin(t*.4)*4, 4, 5);
+  const pa = dust.geometry.attributes.position, sp = dust.userData.spd;
+  for(let i=0;i<sp.length;i++){ let y = pa.array[i*3+1] + sp[i]; if(y>4.5) y = -4.5; pa.array[i*3+1] = y; pa.array[i*3] += Math.sin(t+i)*.0008; }
+  pa.needsUpdate = true;
+  renderer.render(scene, camera);
+}
+
+/* ---------------- START ---------------- */
+drawEngraving();
+rebuild(true);
+resize();
+cam.target.copy(cam.tTarget); cam.dist = cam.tDist*1.6;
+tick();
+setTimeout(()=>$('#loader').classList.add('done'), 250);
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(drawEngraving);
+})();
+</script>
+</body>
+</html>
